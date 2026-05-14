@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile | Caffeine & Co.</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .profile-container { max-width: 800px; margin: 120px auto 60px; padding: 0 5%; }
+        .profile-card {
+            background: var(--card-bg);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: var(--shadow);
+            display: grid;
+            grid-template-columns: 200px 1fr;
+            gap: 40px;
+        }
+        .profile-pic {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: var(--secondary-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            color: var(--primary-color);
+            border: 5px solid var(--accent-color);
+        }
+        @media (max-width: 600px) {
+            .profile-card { grid-template-columns: 1fr; text-align: center; }
+            .profile-pic { margin: 0 auto; }
+        }
+    </style>
+</head>
+<body data-theme="light">
+    <nav>
+        <a href="index.html" class="logo"><i class="fas fa-coffee"></i><span>Caffeine & Co.</span></a>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="user-menu.html">Menu</a></li>
+            <li><a href="user-orders.html">My Orders</a></li>
+            <li><a href="user-profile.html" class="active">Profile</a></li>
+            <li><a href="user-cart.html">Cart</a></li>
+        </ul>
+        <div class="nav-actions">
+            <button id="theme-toggle" class="theme-toggle"><i class="fas fa-moon"></i></button>
+            <a href="login.html" class="theme-toggle" title="Logout">
+                <i class="fas fa-sign-out-alt"></i>
+            </a>
+        </div>
+    </nav>
+    <div class="profile-container">
+        <div class="profile-card">
+            <div class="profile-pic">
+                <i class="fas fa-user"></i>
+            </div>
+            <div class="profile-info">
+                <h2 style="margin-bottom: 20px;">Account Settings</h2>
+                <form id="profile-form">
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input type="text" value="Coffee Lover" placeholder="Your name">
+                    </div>
+                    <div class="form-group">
+                        <label>Email Address</label>
+                        <input type="email" value="user@gmail.com" disabled>
+                        <small style="color: #777;">Email cannot be changed.</small>
+                    </div>
+                    <div class="form-group">
+                        <label>Phone Number</label>
+                        <input type="tel" value="555-0123">
+                    </div>
+                    <button type="submit" class="add-to-cart" style="width: auto; padding: 12px 30px;">Update Profile</button>
+                </form>
+                <hr style="margin: 30px 0; border: 0; border-top: 1px solid var(--accent-color);">
+                <h3 style="margin-bottom: 15px;">Preferences</h3>
+                <div class="checkbox-group">
+                    <input type="checkbox" id="newsletter" checked>
+                    <label for="newsletter">Receive weekly coffee tips and offers</label>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>

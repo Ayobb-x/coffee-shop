@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | Caffeine & Co. Admin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="admin.css">
+</head>
+<body data-theme="light">
+    <div class="layout">
+        <aside>
+            <div class="brand">
+                <i class="fas fa-mug-hot"></i>
+                <span>Caffeine & Co.</span>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="admin.html" class="active"><i class="fas fa-th-large"></i> Dashboard</a></li>
+                    <li><a href="admin-orders.html"><i class="fas fa-shopping-cart"></i> Orders</a></li>
+                    <li><a href="admin-products.html"><i class="fas fa-coffee"></i> Products</a></li>
+                    <li><a href="admin-customers.html"><i class="fas fa-users"></i> Customers</a></li>
+                    <li><a href="admin-analytics.html"><i class="fas fa-chart-pie"></i> Analytics</a></li>
+                    <li><a href="admin-settings.html"><i class="fas fa-cog"></i> Settings</a></li>
+                </ul>
+            </nav>
+            <div class="logout">
+                <a href="login.html"><i class="fas fa-sign-out-alt"></i> Logout</a>
+            </div>
+        </aside>
+        <main>
+            <header>
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Search for reports, orders...">
+                </div>
+                <div class="header-actions">
+                    <button class="icon-btn" id="theme-toggle"><i class="fas fa-moon"></i></button>
+                    <button class="icon-btn"><i class="fas fa-bell"></i></button>
+                    <div style="display: flex; align-items: center; gap: 12px; margin-left: 10px;">
+                        <img src="https://ui-avatars.com/api/?name=Alex+Brew&background=6F4E37&color=fff" alt="Profile" style="width: 45px; border-radius: 12px;">
+                        <div style="display: none; @media(min-width: 800px){display: block;}">
+                            <p style="font-weight: 600; font-size: 0.9rem;">Alex Brew</p>
+                            <p style="color: var(--text-muted); font-size: 0.75rem;">Admin Manager</p>
+                        </div>
+                    </div>
+                </div>
+            </header>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <span class="stat-label">Total Revenue</span>
+                    <span class="stat-value">$12,450.00</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">Total Orders</span>
+                    <span class="stat-value">1,284</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">New Customers</span>
+                    <span class="stat-value">84</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">Avg Rating</span>
+                    <span class="stat-value">4.9 / 5.0</span>
+                </div>
+            </div>
+            <div style="display: grid; grid-template-columns: 1.8fr 1fr; gap: 25px;">
+                <div class="card">
+                    <div class="card-header"><h3>Recent Orders</h3></div>
+                    <table>
+                        <thead>
+                            <tr><th>ID</th><th>Customer</th><th>Status</th><th>Total</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>#892</td><td>Sarah J.</td><td><span class="badge badge-success">Completed</span></td><td>$5.25</td></tr>
+                            <tr><td>#891</td><td>Michael C.</td><td><span class="badge badge-warning">Pending</span></td><td>$4.75</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="card">
+                    <div class="card-header"><h3>Growth</h3></div>
+                    <div style="height: 150px; background: var(--bg); border-radius: 15px; display: flex; align-items: center; justify-content: center; font-style: italic; color: var(--text-muted);">
+                        [Weekly Chart]
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    <script>
+        const themeToggle = document.getElementById('theme-toggle');
+        themeToggle.addEventListener('click', () => {
+            const currentTheme = document.body.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            document.body.setAttribute('data-theme', newTheme);
+            themeToggle.innerHTML = newTheme === 'dark' ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>';
+            localStorage.setItem('admin-theme', newTheme);
+        });
+        const savedTheme = localStorage.getItem('admin-theme');
+        if (savedTheme) { document.body.setAttribute('data-theme', savedTheme); themeToggle.innerHTML = savedTheme === 'dark' ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>'; }
+    </script>
+</body>
+</html>

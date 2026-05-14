@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shopping Cart | Caffeine & Co.</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .cart-page-container { max-width: 1100px; margin: 120px auto 60px; padding: 0 5%; display: grid; grid-template-columns: 1fr 350px; gap: 40px; }
+        .cart-items-section { background: var(--card-bg); padding: 30px; border-radius: 24px; box-shadow: var(--shadow); }
+        .checkout-summary { background: var(--card-bg); padding: 30px; border-radius: 24px; box-shadow: var(--shadow); height: fit-content; position: sticky; top: 120px; }
+        .cart-table { width: 100%; border-collapse: collapse; }
+        .cart-table th { text-align: left; padding: 15px; border-bottom: 1px solid var(--accent-color); color: #777; }
+        .cart-table td { padding: 20px 15px; border-bottom: 1px solid var(--accent-color); }
+        .product-info { display: flex; align-items: center; gap: 15px; }
+        .product-info img { width: 60px; height: 60px; border-radius: 12px; object-fit: cover; }
+        @media (max-width: 992px) {
+            .cart-page-container { grid-template-columns: 1fr; }
+            .checkout-summary { position: static; }
+        }
+    </style>
+</head>
+<body data-theme="light">
+    <nav>
+        <a href="index.html" class="logo"><i class="fas fa-coffee"></i><span>Caffeine & Co.</span></a>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="user-menu.html">Menu</a></li>
+            <li><a href="user-orders.html">My Orders</a></li>
+            <li><a href="user-profile.html">Profile</a></li>
+            <li><a href="user-cart.html" class="active">Cart</a></li>
+        </ul>
+        <div class="nav-actions">
+            <button id="theme-toggle" class="theme-toggle"><i class="fas fa-moon"></i></button>
+            <a href="login.html" class="theme-toggle" title="Logout">
+                <i class="fas fa-sign-out-alt"></i>
+            </a>
+        </div>
+    </nav>
+    <div class="cart-page-container">
+        <div class="cart-items-section">
+            <h2 style="margin-bottom: 30px;">Shopping Cart</h2>
+            <div id="full-cart-items">
+                 <p style="text-align: center; color: #777;">Loading your items...</p>
+            </div>
+        </div>
+        <div class="checkout-summary">
+            <h3 style="margin-bottom: 25px;">Order Summary</h3>
+            <div class="summary-row"><span>Subtotal</span><span id="page-subtotal">$0.00</span></div>
+            <div class="summary-row"><span>Discount</span><span id="page-discount">$0.00</span></div>
+            <div class="summary-row"><span>Delivery</span><span id="page-delivery">$0.00</span></div>
+            <hr style="margin: 20px 0; border: 0; border-top: 1px solid var(--accent-color);">
+            <div class="summary-row" style="font-weight: 700; font-size: 1.3rem;">
+                <span>Total</span><span id="page-total">$0.00</span>
+            </div>
+            <button class="add-to-cart" style="margin-top: 30px; width: 100%;">Proceed to Checkout</button>
+            <p style="text-align: center; margin-top: 15px; font-size: 0.85rem; color: #777;">
+                <i class="fas fa-lock"></i> Secure Payment
+            </p>
+        </div>
+    </div>
+    <script src="script.js"></script>
+    <script>
+        // Custom logic for full cart page to sync with script.js state
+        document.addEventListener('DOMContentLoaded', () => {
+            const renderFullCart = () => {
+                const cart = JSON.parse(localStorage.getItem('coffeeCart')) || [];
+                const container = document.getElementById('full-cart-items');
+                if (cart.length === 0) {
+                    container.innerHTML = '<div style="text-align: center; padding: 40px;"><i class="fas fa-shopping-basket" style="font-size: 3rem; color: var(--secondary-color); margin-bottom: 20px;"></i><p>Your cart is empty.</p><a href="user-menu.html" class="btn-home" style="display: inline-block; margin-top: 20px;">Browse Menu</a></div>';
+                } else {
+                    let html = '<table class="cart-table"><thead><tr><th>Product</th><th>Price</th><th>Qty</th><th>Subtotal</th></tr></thead><tbody>';
+                    cart.forEach(item => {
+                        html += `
+                            <tr>
+                                <td>
+                                    <div class="product-info">
+                                        <img src="${item.image}" alt="${item.name}">
+                                        <div><strong>${item.name}</strong></div>
+                                    </div>
+                                </td>
+                                <td>$${item.price.toFixed(2)}</td>
+                                <td>${item.quantity}</td>
+                                <td>$${(item.price * item.quantity).toFixed(2)}</td>
+                            </tr>
+                        `;
+                    });
+                    html += '</tbody></table>';
+                    container.innerHTML = html;
+                }
+                // Update summary (re-calculating to sync UI)
+                const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+                const discount = subtotal > 50 ? subtotal * 0.1 : 0;
+                const total = subtotal - discount;
+                document.getElementById('page-subtotal').textContent = `$${subtotal.toFixed(2)}`;
+                document.getElementById('page-discount').textContent = `-$${discount.toFixed(2)}`;
+                document.getElementById('page-total').textContent = `$${total.toFixed(2)}`;
+            };
+            renderFullCart();
+        });
+    </script>
+</body>
+</html>

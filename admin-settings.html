@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings | Caffeine & Co. Admin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="admin.css">
+</head>
+<body data-theme="light">
+    <div class="layout">
+        <aside>
+            <div class="brand"><i class="fas fa-mug-hot"></i><span>Caffeine & Co.</span></div>
+            <nav>
+                <ul>
+                    <li><a href="admin.html"><i class="fas fa-th-large"></i> Dashboard</a></li>
+                    <li><a href="admin-orders.html"><i class="fas fa-shopping-cart"></i> Orders</a></li>
+                    <li><a href="admin-products.html"><i class="fas fa-coffee"></i> Products</a></li>
+                    <li><a href="admin-customers.html"><i class="fas fa-users"></i> Customers</a></li>
+                    <li><a href="admin-analytics.html"><i class="fas fa-chart-pie"></i> Analytics</a></li>
+                    <li><a href="admin-settings.html" class="active"><i class="fas fa-cog"></i> Settings</a></li>
+                </ul>
+            </nav>
+            <div class="logout"><a href="login.html"><i class="fas fa-sign-out-alt"></i> Logout</a></div>
+        </aside>
+        <main>
+            <header>
+                <div class="search-box" style="visibility: hidden;"><input type="text"></div>
+                <div class="header-actions">
+                    <button class="icon-btn" id="theme-toggle"><i class="fas fa-moon"></i></button>
+                    <div style="display: flex; align-items: center; gap: 12px; margin-left: 10px;">
+                        <img src="https://ui-avatars.com/api/?name=Alex+Brew&background=6F4E37&color=fff" alt="Profile" style="width: 45px; border-radius: 12px;">
+                    </div>
+                </div>
+            </header>
+            <div class="card">
+                <div class="card-header"><h2>Profile Settings</h2></div>
+                <p>Configure your shop and manage your security.</p>
+            </div>
+        </main>
+    </div>
+    <script>
+        const themeToggle = document.getElementById('theme-toggle');
+        themeToggle.addEventListener('click', () => {
+            const currentTheme = document.body.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            document.body.setAttribute('data-theme', newTheme);
+            themeToggle.innerHTML = newTheme === 'dark' ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>';
+            localStorage.setItem('admin-theme', newTheme);
+        });
+        const savedTheme = localStorage.getItem('admin-theme');
+        if (savedTheme) { document.body.setAttribute('data-theme', savedTheme); themeToggle.innerHTML = savedTheme === 'dark' ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>'; }
+    </script>
+</body>
+</html>

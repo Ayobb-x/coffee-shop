@@ -1,0 +1,147 @@
+:root {
+    --primary: #6F4E37;
+    --secondary: #D2B48C;
+    --bg: #F8F9FA;
+    --sidebar-bg: #1B1411;
+    --card-bg: #FFFFFF;
+    --text-main: #2D241E;
+    --text-muted: #8E8E8E;
+    --accent: #FF6B6B;
+    --shadow: 0 10px 30px rgba(0,0,0,0.05);
+    --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+[data-theme="dark"] {
+    --bg: #120C0A;
+    --card-bg: #1F1714;
+    --text-main: #FAF9F6;
+    --shadow: 0 10px 30px rgba(0,0,0,0.3);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Outfit', sans-serif; }
+body { background: var(--bg); color: var(--text-main); transition: var(--transition); }
+.layout { 
+    display: grid; 
+    grid-template-columns: 280px 1fr; 
+    min-height: 100vh; 
+}
+aside {
+    background: var(--sidebar-bg);
+    color: white;
+    padding: 40px 20px;
+    display: flex;
+    flex-direction: column;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    z-index: 100;
+}
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 50px;
+    padding: 0 15px;
+}
+.brand i { color: var(--secondary); }
+nav ul { list-style: none; flex: 1; }
+nav li { margin-bottom: 8px; }
+nav a {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 14px 20px;
+    color: rgba(255,255,255,0.6);
+    text-decoration: none;
+    border-radius: 12px;
+    transition: var(--transition);
+}
+nav a:hover, nav a.active {
+    background: rgba(255,255,255,0.08);
+    color: white;
+    transform: translateX(5px);
+}
+nav a.active { background: var(--primary); color: white; }
+.logout { margin-top: auto; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 20px; }
+.logout a { color: rgba(255,255,255,0.6); text-decoration: none; display: flex; align-items: center; gap: 15px; padding: 15px; }
+main { padding: 40px; overflow-y: auto; }
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 40px;
+    height: 60px; 
+}
+.search-box {
+    background: var(--card-bg);
+    padding: 12px 25px;
+    border-radius: 15px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 400px;
+    box-shadow: var(--shadow);
+}
+.search-box input {
+    border: none;
+    background: transparent;
+    outline: none;
+    color: var(--text-main);
+    width: 100%;
+}
+.header-actions { display: flex; align-items: center; gap: 25px; }
+.icon-btn {
+    background: var(--card-bg);
+    width: 45px;
+    height: 45px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: var(--shadow);
+    cursor: pointer;
+    transition: var(--transition);
+    border: none;
+    color: var(--text-main);
+}
+.icon-btn:hover { transform: translateY(-3px); background: var(--primary); color: white; }
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 25px;
+    margin-bottom: 40px;
+}
+.stat-card {
+    background: var(--card-bg);
+    padding: 30px;
+    border-radius: 24px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.stat-label { color: var(--text-muted); font-size: 0.9rem; font-weight: 500; }
+.stat-value { font-size: 1.8rem; font-weight: 700; }
+.card {
+    background: var(--card-bg);
+    padding: 30px;
+    border-radius: 24px;
+    box-shadow: var(--shadow);
+}
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+}
+table { width: 100%; border-collapse: collapse; }
+th { text-align: left; padding: 15px; color: var(--text-muted); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; }
+td { padding: 18px 15px; border-top: 1px solid rgba(0,0,0,0.03); }
+.badge { padding: 6px 12px; border-radius: 10px; font-size: 0.75rem; font-weight: 600; }
+.badge-success { background: rgba(39, 174, 96, 0.1); color: #27AE60; }
+.badge-warning { background: rgba(243, 156, 18, 0.1); color: #F39C12; }
+.badge-danger { background: rgba(231, 76, 60, 0.1); color: #E74C3C; }
+@media (max-width: 1200px) {
+    .layout { grid-template-columns: 1fr; }
+    aside { display: none; } 
+}

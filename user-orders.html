@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Orders | Caffeine & Co.</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .orders-container { max-width: 900px; margin: 120px auto 60px; padding: 0 5%; }
+        .order-card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--accent-color);
+        }
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--accent-color);
+            padding-bottom: 15px;
+            margin-bottom: 15px;
+        }
+        .order-id { font-weight: 700; color: var(--primary-color); }
+        .order-status {
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        .status-completed { background: #d4edda; color: #155724; }
+        .status-processing { background: #fff3cd; color: #856404; }
+        .order-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 0.95rem;
+        }
+    </style>
+</head>
+<body data-theme="light">
+    <nav>
+        <a href="index.html" class="logo"><i class="fas fa-coffee"></i><span>Caffeine & Co.</span></a>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="user-menu.html">Menu</a></li>
+            <li><a href="user-orders.html" class="active">My Orders</a></li>
+            <li><a href="user-profile.html">Profile</a></li>
+            <li><a href="user-cart.html">Cart</a></li>
+        </ul>
+        <div class="nav-actions">
+            <button id="theme-toggle" class="theme-toggle"><i class="fas fa-moon"></i></button>
+            <a href="login.html" class="theme-toggle" title="Logout">
+                <i class="fas fa-sign-out-alt"></i>
+            </a>
+        </div>
+    </nav>
+    <div class="orders-container">
+        <h2 style="margin-bottom: 30px;">Your Order History</h2>
+        <div class="order-card">
+            <div class="order-header">
+                <div>
+                    <span class="order-id">#ORD-5521</span>
+                    <p style="font-size: 0.85rem; color: #777;">Placed on Oct 14, 2023</p>
+                </div>
+                <span class="order-status status-processing">Preparing</span>
+            </div>
+            <div class="order-item"><span>1x Caramel Macchiato</span><span>$5.50</span></div>
+            <div class="order-item"><span>1x Iced Latte</span><span>$4.75</span></div>
+            <div style="margin-top: 15px; text-align: right; font-weight: 700; font-size: 1.1rem;">
+                Total: $10.25
+            </div>
+        </div>
+        <div class="order-card">
+            <div class="order-header">
+                <div>
+                    <span class="order-id">#ORD-5489</span>
+                    <p style="font-size: 0.85rem; color: #777;">Placed on Oct 10, 2023</p>
+                </div>
+                <span class="order-status status-completed">Delivered</span>
+            </div>
+            <div class="order-item"><span>2x Espresso</span><span>$7.00</span></div>
+            <div style="margin-top: 15px; text-align: right; font-weight: 700; font-size: 1.1rem;">
+                Total: $7.00
+            </div>
+        </div>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
