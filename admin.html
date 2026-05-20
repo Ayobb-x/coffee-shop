@@ -52,19 +52,19 @@
             <div class="stats-grid">
                 <div class="stat-card">
                     <span class="stat-label">Total Revenue</span>
-                    <span class="stat-value">$12,450.00</span>
+                    <span class="stat-value" id="stat-revenue">$0.00</span>
                 </div>
                 <div class="stat-card">
                     <span class="stat-label">Total Orders</span>
-                    <span class="stat-value">1,284</span>
+                    <span class="stat-value" id="stat-orders">0</span>
                 </div>
                 <div class="stat-card">
-                    <span class="stat-label">New Customers</span>
-                    <span class="stat-value">84</span>
+                    <span class="stat-label">Total Customers</span>
+                    <span class="stat-value" id="stat-customers">0</span>
                 </div>
                 <div class="stat-card">
-                    <span class="stat-label">Avg Rating</span>
-                    <span class="stat-value">4.9 / 5.0</span>
+                    <span class="stat-label">Total Products</span>
+                    <span class="stat-value" id="stat-products">0</span>
                 </div>
             </div>
             <div style="display: grid; grid-template-columns: 1.8fr 1fr; gap: 25px;">
@@ -74,9 +74,8 @@
                         <thead>
                             <tr><th>ID</th><th>Customer</th><th>Status</th><th>Total</th></tr>
                         </thead>
-                        <tbody>
-                            <tr><td>#892</td><td>Sarah J.</td><td><span class="badge badge-success">Completed</span></td><td>$5.25</td></tr>
-                            <tr><td>#891</td><td>Michael C.</td><td><span class="badge badge-warning">Pending</span></td><td>$4.75</td></tr>
+                        <tbody id="recent-orders-list">
+                            <!-- Dynamic Content -->
                         </tbody>
                     </table>
                 </div>
@@ -90,6 +89,43 @@
         </main>
     </div>
     <script>
+        const fetchStats = async () => {
+            try {
+                const response = await fetch('orders/stats.php');
+                const data = await response.json();
+                if (data.success) {
+                    document.getElementById('stat-revenue').textContent = `$${parseFloat(data.total_revenue).toFixed(2)}`;
+                    document.getElementById('stat-orders').textContent = data.total_orders;
+                    document.getElementById('stat-customers').textContent = data.total_users;
+                    document.getElementById('stat-products').textContent = data.total_products;
+                }
+            } catch (e) {
+                console.error(e);
+            }
+        };
+
+        const fetchRecentOrders = async () => {
+            try {
+                const response = await fetch('orders/get.php');
+                const data = await response.json();
+                if (data.success) {
+                    const tbody = document.getElementById('recent-orders-list');
+                    // Slice to show only top 5 recent orders
+                    const recent = data.data.slice(0, 5);
+                    tbody.innerHTML = recent.map(o => `
+                        <tr>
+                            <td>#ORD-${o.id}</td>
+                            <td>${o.user_name}</td>
+                            <td><span class="badge badge-${o.status === 'completed' || o.status === 'paid' ? 'success' : 'warning'}">${o.status.toUpperCase()}</span></td>
+                            <td>$${parseFloat(o.total).toFixed(2)}</td>
+                        </tr>
+                    `).join('');
+                }
+            } catch (e) {
+                console.error(e);
+            }
+        };
+
         const themeToggle = document.getElementById('theme-toggle');
         themeToggle.addEventListener('click', () => {
             const currentTheme = document.body.getAttribute('data-theme');
@@ -100,6 +136,9 @@
         });
         const savedTheme = localStorage.getItem('admin-theme');
         if (savedTheme) { document.body.setAttribute('data-theme', savedTheme); themeToggle.innerHTML = savedTheme === 'dark' ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>'; }
+        
+        fetchStats();
+        fetchRecentOrders();
     </script>
 </body>
 </html>

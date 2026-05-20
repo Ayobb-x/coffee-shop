@@ -36,29 +36,152 @@
                     </div>
                 </div>
             </header>
-            <div class="card">
-                <div class="card-header"><h2>Inventory</h2></div>
-                <table>
-                    <thead><tr><th>Name</th><th>Price</th><th>Stock</th><th>Action</th></tr></thead>
-                    <tbody>
-                        <tr><td>Espresso</td><td>$3.50</td><td><span class="badge badge-success">In Stock</span></td><td><i class="fas fa-edit"></i></td></tr>
-                        <tr><td>Latte</td><td>$4.75</td><td><span class="badge badge-warning">Low Stock</span></td><td><i class="fas fa-edit"></i></td></tr>
-                    </tbody>
-                </table>
-            </div>
-        </main>
-    </div>
-    <script>
-        const themeToggle = document.getElementById('theme-toggle');
-        themeToggle.addEventListener('click', () => {
-            const currentTheme = document.body.getAttribute('data-theme');
-            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
-            document.body.setAttribute('data-theme', newTheme);
-            themeToggle.innerHTML = newTheme === 'dark' ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>';
-            localStorage.setItem('admin-theme', newTheme);
-        });
-        const savedTheme = localStorage.getItem('admin-theme');
-        if (savedTheme) { document.body.setAttribute('data-theme', savedTheme); themeToggle.innerHTML = savedTheme === 'dark' ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>'; }
-    </script>
-</body>
-</html>
+                <div class="card" style="margin-bottom: 20px;">
+                    <div class="card-header"><h2 id="form-title">Add New Product</h2></div>
+                    <form id="add-product-form" style="padding: 20px; display: grid; gap: 15px;">
+                        <input type="hidden" id="p-id">
+                        <input type="text" id="p-name" placeholder="Product Name" required style="padding: 10px; border-radius: 5px; border: 1px solid #ccc;">
+                        <input type="text" id="p-desc" placeholder="Description" required style="padding: 10px; border-radius: 5px; border: 1px solid #ccc;">
+                        <input type="number" id="p-price" step="0.01" placeholder="Price" required style="padding: 10px; border-radius: 5px; border: 1px solid #ccc;">
+                        <input type="text" id="p-image" placeholder="Image URL (e.g., espresso.jpg)" required style="padding: 10px; border-radius: 5px; border: 1px solid #ccc;">
+                        <input type="number" id="p-category" placeholder="Category ID (1-4)" required style="padding: 10px; border-radius: 5px; border: 1px solid #ccc;">
+                        <input type="number" id="p-stock" placeholder="Stock Quantity" required style="padding: 10px; border-radius: 5px; border: 1px solid #ccc;">
+                        <button type="submit" id="submit-btn" style="padding: 10px; background: var(--primary); color: white; border: none; border-radius: 5px; cursor: pointer;">Add Product</button>
+                        <button type="button" id="cancel-btn" style="display: none; padding: 10px; background: #888; color: white; border: none; border-radius: 5px; cursor: pointer;">Cancel Edit</button>
+                    </form>
+                </div>
+                <div class="card">
+                    <div class="card-header"><h2>Inventory</h2></div>
+                    <table>
+                        <thead><tr><th>ID</th><th>Name</th><th>Price</th><th>Stock</th><th>Action</th></tr></thead>
+                        <tbody id="admin-products-list">
+                            <!-- Dynamic Content -->
+                        </tbody>
+                    </table>
+                </div>
+            </main>
+        </div>
+        <script>
+            let productsList = [];
+
+            const fetchAdminProducts = async () => {
+                try {
+                    const response = await fetch('products/get.php');
+                    const data = await response.json();
+                    if (data.success) {
+                        productsList = data.data;
+                        const tbody = document.getElementById('admin-products-list');
+                        tbody.innerHTML = productsList.map(p => `
+                            <tr>
+                                <td>${p.id}</td>
+                                <td>${p.name}</td>
+                                <td>$${parseFloat(p.price).toFixed(2)}</td>
+                                <td>${p.stock}</td>
+                                <td>
+                                    <button onclick="editProduct(${p.id})" style="background: #28a745; color: white; border: none; padding: 5px 10px; border-radius: 3px; cursor: pointer; margin-right: 5px;"><i class="fas fa-edit"></i> Edit</button>
+                                    <button onclick="deleteProduct(${p.id})" style="background: red; color: white; border: none; padding: 5px 10px; border-radius: 3px; cursor: pointer;"><i class="fas fa-trash"></i> Delete</button>
+                                </td>
+                            </tr>
+                        `).join('');
+                    }
+                } catch (e) {
+                    console.error(e);
+                }
+            };
+
+            const resetForm = () => {
+                document.getElementById('form-title').textContent = 'Add New Product';
+                document.getElementById('p-id').value = '';
+                document.getElementById('add-product-form').reset();
+                document.getElementById('submit-btn').textContent = 'Add Product';
+                document.getElementById('cancel-btn').style.display = 'none';
+            };
+
+            document.getElementById('cancel-btn').addEventListener('click', resetForm);
+
+            window.editProduct = (id) => {
+                const p = productsList.find(x => x.id === id);
+                if (!p) return;
+                document.getElementById('form-title').textContent = 'Edit Product';
+                document.getElementById('p-id').value = p.id;
+                document.getElementById('p-name').value = p.name;
+                document.getElementById('p-desc').value = p.description;
+                document.getElementById('p-price').value = p.price;
+                document.getElementById('p-image').value = p.image;
+                document.getElementById('p-category').value = p.category_id || 1;
+                document.getElementById('p-stock').value = p.stock || 0;
+                document.getElementById('submit-btn').textContent = 'Update Product';
+                document.getElementById('cancel-btn').style.display = 'block';
+            };
+
+            document.getElementById('add-product-form').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const id = document.getElementById('p-id').value;
+                const payload = {
+                    name: document.getElementById('p-name').value,
+                    description: document.getElementById('p-desc').value,
+                    price: parseFloat(document.getElementById('p-price').value),
+                    image: document.getElementById('p-image').value,
+                    category_id: parseInt(document.getElementById('p-category').value),
+                    stock: parseInt(document.getElementById('p-stock').value)
+                };
+                
+                let url = 'products/add.php';
+                if (id) {
+                    payload.id = parseInt(id);
+                    url = 'products/update.php';
+                }
+                
+                try {
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    const data = await response.json();
+                    if (data.success) {
+                        alert(id ? 'Product Updated' : 'Product Added');
+                        resetForm();
+                        fetchAdminProducts();
+                    } else {
+                        alert(data.message || 'Failed to complete operation');
+                    }
+                } catch (e) {
+                    console.error(e);
+                }
+            });
+
+            window.deleteProduct = async (id) => {
+                if (!confirm('Delete this product?')) return;
+                try {
+                    const response = await fetch('products/delete.php', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ id })
+                    });
+                    const data = await response.json();
+                    if (data.success) {
+                        fetchAdminProducts();
+                    } else {
+                        alert(data.message || 'Failed to delete');
+                    }
+                } catch (e) {
+                    console.error(e);
+                }
+            };
+
+            const themeToggle = document.getElementById('theme-toggle');
+            themeToggle.addEventListener('click', () => {
+                const currentTheme = document.body.getAttribute('data-theme');
+                const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+                document.body.setAttribute('data-theme', newTheme);
+                themeToggle.innerHTML = newTheme === 'dark' ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>';
+                localStorage.setItem('admin-theme', newTheme);
+            });
+            const savedTheme = localStorage.getItem('admin-theme');
+            if (savedTheme) { document.body.setAttribute('data-theme', savedTheme); themeToggle.innerHTML = savedTheme === 'dark' ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>'; }
+            
+            fetchAdminProducts();
+        </script>
+    </body>
+    </html>

@@ -65,42 +65,87 @@
     </div>
     <script src="script.js"></script>
     <script>
-        // Custom logic for full cart page to sync with script.js state
+        // Dynamic logic for full cart page fetching from database
         document.addEventListener('DOMContentLoaded', () => {
-            const renderFullCart = () => {
-                const cart = JSON.parse(localStorage.getItem('coffeeCart')) || [];
+            const fetchFullCart = async () => {
                 const container = document.getElementById('full-cart-items');
-                if (cart.length === 0) {
-                    container.innerHTML = '<div style="text-align: center; padding: 40px;"><i class="fas fa-shopping-basket" style="font-size: 3rem; color: var(--secondary-color); margin-bottom: 20px;"></i><p>Your cart is empty.</p><a href="user-menu.html" class="btn-home" style="display: inline-block; margin-top: 20px;">Browse Menu</a></div>';
-                } else {
-                    let html = '<table class="cart-table"><thead><tr><th>Product</th><th>Price</th><th>Qty</th><th>Subtotal</th></tr></thead><tbody>';
-                    cart.forEach(item => {
-                        html += `
-                            <tr>
-                                <td>
-                                    <div class="product-info">
-                                        <img src="${item.image}" alt="${item.name}">
-                                        <div><strong>${item.name}</strong></div>
-                                    </div>
-                                </td>
-                                <td>$${item.price.toFixed(2)}</td>
-                                <td>${item.quantity}</td>
-                                <td>$${(item.price * item.quantity).toFixed(2)}</td>
-                            </tr>
-                        `;
-                    });
-                    html += '</tbody></table>';
-                    container.innerHTML = html;
+                try {
+                    const response = await fetch('cart/get.php');
+                    if (response.status === 401) {
+                        container.innerHTML = '<div style="text-align: center; padding: 40px;"><p>Please <a href="login.html">login</a> to view your cart.</p></div>';
+                        return;
+                    }
+                    const data = await response.json();
+                    if (data.success) {
+                        const items = data.data.items;
+                        const total = data.data.total;
+                        
+                        if (items.length === 0) {
+                            container.innerHTML = '<div style="text-align: center; padding: 40px;"><i class="fas fa-shopping-basket" style="font-size: 3rem; color: var(--secondary-color); margin-bottom: 20px;"></i><p>Your cart is empty.</p><a href="user-menu.html" class="btn-home" style="display: inline-block; margin-top: 20px;">Browse Menu</a></div>';
+                            document.getElementById('page-subtotal').textContent = '$0.00';
+                            document.getElementById('page-discount').textContent = '$0.00';
+                            document.getElementById('page-total').textContent = '$0.00';
+                            return;
+                        }
+
+                        let html = '<table class="cart-table"><thead><tr><th>Product</th><th>Price</th><th>Qty</th><th>Subtotal</th></tr></thead><tbody>';
+                        items.forEach(item => {
+                            const imgPath = item.image.startsWith('http') || item.image.startsWith('assets') ? item.image : 'assets/' + item.image;
+                            html += `
+                                <tr>
+                                    <td>
+                                        <div class="product-info">
+                                            <img src="${imgPath}" alt="${item.name}" onerror="this.src='assets/espresso.png'">
+                                            <div><strong>${item.name}</strong></div>
+                                        </div>
+                                    </td>
+                                    <td>$${parseFloat(item.price).toFixed(2)}</td>
+                                    <td>${item.quantity}</td>
+                                    <td>$${parseFloat(item.subtotal).toFixed(2)}</td>
+                                </tr>
+                            `;
+                        });
+                        html += '</tbody></table>';
+                        container.innerHTML = html;
+
+                        const discount = total > 50 ? total * 0.1 : 0;
+                        const finalTotal = total - discount;
+                        document.getElementById('page-subtotal').textContent = `$${parseFloat(total).toFixed(2)}`;
+                        document.getElementById('page-discount').textContent = `-$${parseFloat(discount).toFixed(2)}`;
+                        document.getElementById('page-total').textContent = `$${parseFloat(finalTotal).toFixed(2)}`;
+                    }
+                } catch (e) {
+                    console.error(e);
+                    container.innerHTML = '<p style="text-align: center; color: red;">Failed to load cart. Please try again later.</p>';
                 }
-                // Update summary (re-calculating to sync UI)
-                const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
-                const discount = subtotal > 50 ? subtotal * 0.1 : 0;
-                const total = subtotal - discount;
-                document.getElementById('page-subtotal').textContent = `$${subtotal.toFixed(2)}`;
-                document.getElementById('page-discount').textContent = `-$${discount.toFixed(2)}`;
-                document.getElementById('page-total').textContent = `$${total.toFixed(2)}`;
             };
-            renderFullCart();
+
+            // Bind checkout button
+            const checkoutBtn = document.querySelector('.checkout-summary .add-to-cart');
+            if (checkoutBtn) {
+                checkoutBtn.addEventListener('click', async () => {
+                    try {
+                        const response = await fetch('orders/create.php', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({})
+                        });
+                        const data = await response.json();
+                        if (data.success) {
+                            alert(`Order #${data.order_id} placed successfully!`);
+                            fetchFullCart();
+                            if (typeof fetchCart === 'function') fetchCart();
+                        } else {
+                            alert(data.message || 'Failed to place order.');
+                        }
+                    } catch (e) {
+                        console.error(e);
+                        alert('Server error during checkout.');
+                    }
+                });
+            }
+
+            fetchFullCart();
         });
     </script>
 </body>

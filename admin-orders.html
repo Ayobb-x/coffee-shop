@@ -37,31 +37,164 @@
                     </div>
                 </div>
             </header>
+            <div class="card" style="margin-bottom: 20px;">
+                <div class="card-header"><h2>Create New Order</h2></div>
+                <form id="add-order-form" style="padding: 20px; display: grid; gap: 15px;">
+                    <select id="o-customer" required style="padding: 10px; border-radius: 5px; border: 1px solid #ccc; font-weight: 600;">
+                        <option value="">Select Customer...</option>
+                    </select>
+                    <select id="o-product" required style="padding: 10px; border-radius: 5px; border: 1px solid #ccc; font-weight: 600;">
+                        <option value="">Select Product...</option>
+                    </select>
+                    <input type="number" id="o-quantity" min="1" value="1" placeholder="Quantity" required style="padding: 10px; border-radius: 5px; border: 1px solid #ccc;">
+                    <button type="submit" style="padding: 10px; background: var(--primary); color: white; border: none; border-radius: 5px; cursor: pointer;">Place Order</button>
+                </form>
+            </div>
             <div class="card">
                 <div class="card-header"><h2>Order History</h2></div>
                 <table>
                     <thead>
-                        <tr><th>ID</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th></tr>
+                        <tr><th>ID</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th><th>Action</th></tr>
                     </thead>
-                    <tbody>
-                        <tr><td>#1024</td><td>Sarah J.</td><td>2x Espresso</td><td>$7.00</td><td><span class="badge badge-success">Completed</span></td></tr>
-                        <tr><td>#1025</td><td>Michael C.</td><td>1x Latte</td><td>$4.75</td><td><span class="badge badge-warning">Pending</span></td></tr>
-                    </tbody>
-                </table>
-            </div>
-        </main>
-    </div>
-    <script>
-        const themeToggle = document.getElementById('theme-toggle');
-        themeToggle.addEventListener('click', () => {
-            const currentTheme = document.body.getAttribute('data-theme');
-            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
-            document.body.setAttribute('data-theme', newTheme);
-            themeToggle.innerHTML = newTheme === 'dark' ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>';
-            localStorage.setItem('admin-theme', newTheme);
-        });
-        const savedTheme = localStorage.getItem('admin-theme');
-        if (savedTheme) { document.body.setAttribute('data-theme', savedTheme); themeToggle.innerHTML = savedTheme === 'dark' ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>'; }
-    </script>
-</body>
-</html>
+                        <tbody id="admin-orders-list">
+                            <!-- Dynamic Content -->
+                        </tbody>
+                    </table>
+                </div>
+            </main>
+        </div>
+        <script>
+            const fetchOrders = async () => {
+                try {
+                    const response = await fetch('orders/get.php');
+                    const data = await response.json();
+                    if (data.success) {
+                        const tbody = document.getElementById('admin-orders-list');
+                        tbody.innerHTML = data.data.map(o => `
+                            <tr>
+                                <td>#ORD-${o.id}</td>
+                                <td>${o.user_name}</td>
+                                <td>Coffee Order</td>
+                                <td>$${parseFloat(o.total).toFixed(2)}</td>
+                                <td>
+                                    <select onchange="updateOrderStatus(${o.id}, this.value)" style="padding: 5px; border-radius: 5px; border: 1px solid #ccc; font-weight: 600;">
+                                        <option value="pending" ${o.status === 'pending' ? 'selected' : ''}>PENDING</option>
+                                        <option value="completed" ${o.status === 'completed' ? 'selected' : ''}>COMPLETED</option>
+                                        <option value="paid" ${o.status === 'paid' ? 'selected' : ''}>PAID</option>
+                                    </select>
+                                </td>
+                                <td>
+                                    <button onclick="deleteOrder(${o.id})" style="background: red; color: white; border: none; padding: 5px 10px; border-radius: 3px; cursor: pointer;"><i class="fas fa-trash"></i> Delete</button>
+                                </td>
+                            </tr>
+                        `).join('');
+                    }
+                } catch (e) {
+                    console.error(e);
+                }
+            };
+            
+            window.updateOrderStatus = async (id, status) => {
+                try {
+                    const response = await fetch('orders/get.php', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ id, status })
+                    });
+                    const data = await response.json();
+                    if (data.success) {
+                        fetchOrders();
+                    } else {
+                        alert(data.message || 'Failed to update order status');
+                    }
+                } catch (e) {
+                    console.error(e);
+                }
+            };
+
+            window.deleteOrder = async (id) => {
+                if (!confirm('Are you sure you want to delete this order?')) return;
+                try {
+                    const response = await fetch('orders/get.php', {
+                        method: 'DELETE',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ id })
+                    });
+                    const data = await response.json();
+                    if (data.success) {
+                        fetchOrders();
+                    } else {
+                        alert(data.message || 'Failed to delete order');
+                    }
+                } catch (e) {
+                    console.error(e);
+                }
+            };
+
+            const loadFormSelectors = async () => {
+                try {
+                    // Fetch customers
+                    const uRes = await fetch('users/register.php');
+                    const uData = await uRes.json();
+                    if (uData.success) {
+                        const select = document.getElementById('o-customer');
+                        select.innerHTML = '<option value="">Select Customer...</option>' + 
+                            uData.data.map(u => `<option value="${u.id}">${u.full_name} (${u.email})</option>`).join('');
+                    }
+
+                    // Fetch products
+                    const pRes = await fetch('products/get.php');
+                    const pData = await pRes.json();
+                    if (pData.success) {
+                        const select = document.getElementById('o-product');
+                        select.innerHTML = '<option value="">Select Product...</option>' + 
+                            pData.data.map(p => `<option value="${p.id}">${p.name} ($${parseFloat(p.price).toFixed(2)})</option>`).join('');
+                    }
+                } catch (e) {
+                    console.error(e);
+                }
+            };
+
+            document.getElementById('add-order-form').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const payload = {
+                    user_id: parseInt(document.getElementById('o-customer').value),
+                    product_id: parseInt(document.getElementById('o-product').value),
+                    quantity: parseInt(document.getElementById('o-quantity').value)
+                };
+                
+                try {
+                    const response = await fetch('orders/create.php', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    const data = await response.json();
+                    if (data.success) {
+                        alert('Order placed successfully!');
+                        document.getElementById('add-order-form').reset();
+                        fetchOrders();
+                    } else {
+                        alert(data.message || 'Failed to place order');
+                    }
+                } catch (e) {
+                    console.error(e);
+                }
+            });
+
+            loadFormSelectors();
+            fetchOrders();
+
+            const themeToggle = document.getElementById('theme-toggle');
+            themeToggle.addEventListener('click', () => {
+                const currentTheme = document.body.getAttribute('data-theme');
+                const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+                document.body.setAttribute('data-theme', newTheme);
+                themeToggle.innerHTML = newTheme === 'dark' ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>';
+                localStorage.setItem('admin-theme', newTheme);
+            });
+            const savedTheme = localStorage.getItem('admin-theme');
+            if (savedTheme) { document.body.setAttribute('data-theme', savedTheme); themeToggle.innerHTML = savedTheme === 'dark' ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>'; }
+        </script>
+    </body>
+    </html>

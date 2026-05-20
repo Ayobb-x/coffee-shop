@@ -190,16 +190,34 @@
         </form>
     </div>
     <script>
-        document.getElementById('login-form').addEventListener('submit', function(e) {
+        document.getElementById('login-form').addEventListener('submit', async function(e) {
             e.preventDefault();
             const email = document.getElementById('email').value;
             const password = document.getElementById('password').value;
             const error = document.getElementById('login-error');
-            if (email === 'admin@gmail.com' && password === '123456') {
-                window.location.href = 'admin.html';
-            } else if (email === 'user@gmail.com' && password === '123456') {
-                window.location.href = 'index.html';
-            } else {
+            
+            try {
+                const response = await fetch('users/login.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    if (data.user.role === 'admin') {
+                        window.location.href = 'admin.html';
+                    } else {
+                        window.location.href = 'index.html';
+                    }
+                } else {
+                    error.textContent = data.message || 'Invalid credentials. Please try again.';
+                    error.style.display = 'block';
+                    setTimeout(() => error.style.display = 'none', 3000);
+                }
+            } catch (err) {
+                error.textContent = 'Server connection error.';
                 error.style.display = 'block';
                 setTimeout(() => error.style.display = 'none', 3000);
             }
